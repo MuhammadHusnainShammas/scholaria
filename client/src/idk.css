@@ -1,0 +1,258 @@
+@import "tailwindcss";
+
+/* Brand colors and design tokens */
+:root {
+  --background: #f7f3e8;
+  --foreground: #29231d;
+
+  --gold: #b59a52;
+  --gold-light: #d0b873;
+  --gold-dark: #8f7638;
+
+  --cream: #eee7d7;
+  --charcoal: #211d18;
+  --muted: #766e61;
+  --border: #ded5c2;
+  --white: #ffffff;
+
+  --olive: #244b3f;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--gold);
+  --color-primary-hover: var(--gold-dark);
+  --color-secondary: var(--cream);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-dark: var(--charcoal);
+  --color-white: var(--white);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: Georgia, "Times New Roman", serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-gold-dark: var(--gold-dark);
+
+  --color-cream: var(--cream);
+  --color-charcoal: var(--charcoal);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-white: var(--white);
+
+  --color-olive-green: var(--olive);
+
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+
+  --color-text: #e5e5e5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--white);
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Minimal utility helpers */
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+.text-gold {
+  color: var(--gold);
+}
+
+.bg-gold {
+  background-color: var(--gold);
+}
+
+.bg-cream {
+  background-color: var(--cream);
+}
+
+.bg-charcoal {
+  background-color: var(--charcoal);
+}
+
+.border-gold {
+  border-color: var(--gold);
+}
+
+.gold-line {
+  width: 100%;
+  height: 1px;
+  background: var(--gold);
+}
+
+.gold-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--gold);
+}
+
+.gold-divider::before,
+.gold-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.nav-link {
+  position: relative;
+  display: inline-block;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  background: var(--gold);
+  transform-origin: right;
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform-origin: left;
+  transform: scaleX(1);
+}
+
+button {
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-warn {
+  padding: 8px 16px;
+  background-color: #dc2626;
+  color: var(--background);
+  transition: 300ms;
+}
+
+.btn-warn:hover {
+  background-color: #b91c1c;
+}
+
+.btn {
+  padding: 8px 16px;
+  background-color: var(--gold);
+  color: var(--background);
+  border: 2px solid var(--gold);
+  transition: 300ms;
+}
+
+.btn:hover {
+  background: white;
+  color: var(--gold);
+}
+
+.btn-secondary {
+  padding: 8px 16px;
+  background-color: white;
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  transition: 300ms;
+}
+
+.btn-secondary:hover {
+  background-color: var(--gold);
+  color: white;
+  border: 2px solid var(--gold);
+}
+
+.btn-disabled {
+  padding: 8px 16px;
+  background-color: white;
+  color: var(--gold);
+  border: 2px solid var(--border);
+  cursor: no-drop;
+  transition: 300ms;
+}
+
+.btn-arrow {
+  padding: 0;
+  position: relative;
+  gap: 8px;
+}
+
+.btn-arrow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -8;
+  width: 100%;
+  height: 2px;
+  background-color: white;
+
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms ease;
+}
+
+.btn-arrow:hover::after {
+  transform: scaleX(1);
+}
+
+/* for input */
+input,
+textarea,
+select {
+  border: 1.5px solid var(--border);
+  background-color: white;
+  padding: 4px 16px;
+  color: #111827;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: var(--gold);
+}
