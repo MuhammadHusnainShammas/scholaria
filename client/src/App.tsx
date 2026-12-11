@@ -1,14 +1,20 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import SignIn from "./pages/auth/SignIn";
 import SignUp from "./pages/auth/SignUp";
+import StudentDashboard from "./pages/students/StudentDashboard";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/sign-in" replace />} />
+
+        {/* For auth related routes */}
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/sign-up" element={<SignUp />} />
+
+        {/* Student dashboard routes */}
+        <Route path="/student/dashboard" element={<StudentDashboard />} />
       </Routes>
     </BrowserRouter>
   );
