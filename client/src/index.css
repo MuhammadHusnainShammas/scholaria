@@ -1,3 +1,110 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+:root {
+  /* Brand & Actions */
+  --main: #3b82f6;
+  --main-hover: #2563eb;
+
+  /* for whole background */
+  --bg-whole: #f9fafb;
+
+  --card: #ffffff;
+
+  /* secondary bg. as cards will have white color so it will be used as second background */
+  --bg: #f3f4f6;
+
+  /* Semantic Statuses */
+  --pending: #f97316;
+  --success: #22c55e;
+  --danger: #d4183d;
+
+  /* Typography & Icons */
+  --heading: #000000;
+  --text: #6b7280;
+
+  /* Borders & Dividers */
+  --color-border: #e5e7eb;
+}
+
+@theme inline {
+  --color-main: var(--main);
+  --color-main-hover: var(--main-hover);
+  --color-bg-whole: var(--bg-whole);
+  --color-card: var(--card);
+  --color-bg: var(--bg);
+  --color-pending: var(--pending);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-heading: var(--heading);
+  --color-text: var(--text);
+  --color-border: var(--color-border);
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-whole);
+    color: var(--text);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--heading);
+    font-weight: 600;
+  }
+
+  /* for input */
+  input,
+  textarea,
+  select {
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
+    background-color: var(--color-bg);
+    padding: 6px 12px;
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+    font-size: 14px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text);
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+    border-color: var(--main);
+  }
+
+  .btn {
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background-color: var(--main);
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .card {
+    background-color: var(--card);
+    border: 2px solid var(--color-border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .err-msg {
+    color: var(--color-danger);
+  }
+}
