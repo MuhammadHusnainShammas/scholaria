@@ -1,5 +1,5 @@
-import DashboardsLayout from "../../components/layouts/DashboardsLayout";
+import DashboardLayout from "../../components/layouts/DashboardLayout";
 
 export default function StudentDashboard() {
-  return <DashboardsLayout role="STUDENT">howdie</DashboardsLayout>;
+  return <DashboardLayout role="STUDENT">howdie</DashboardLayout>;
 }
