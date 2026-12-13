@@ -2,6 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import SignIn from "./pages/auth/SignIn";
 import SignUp from "./pages/auth/SignUp";
 import StudentDashboard from "./pages/students/StudentDashboard";
+import Teachers from "./pages/students/Teachers";
+import TeacherProfile from "./pages/shared/TeacherProfile";
 
 function App() {
   return (
@@ -15,6 +17,13 @@ function App() {
 
         {/* Student dashboard routes */}
         <Route path="/student/dashboard" element={<StudentDashboard />} />
+        <Route path="/student/teachers" element={<Teachers />} />
+
+        {/* profile routes */}
+        <Route
+          path="/student/teachers/:teacherId"
+          element={<TeacherProfile />}
+        />
       </Routes>
     </BrowserRouter>
   );
