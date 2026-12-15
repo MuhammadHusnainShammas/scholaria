@@ -1,10 +1,11 @@
-import { Search } from "lucide-react";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import { teachers } from "../../dummyData/teachers";
 import { useState } from "react";
 import { departments } from "../../dummyData/departments";
 import { specializations } from "../../dummyData/speacializations";
 import { Link } from "react-router-dom";
+import Pfp from "../../components/shared/Pfp";
+import SearchBar from "../../components/shared/SearchBar";
 
 export default function Teachers() {
   const [search, setSearch] = useState("");
@@ -53,19 +54,11 @@ export default function Teachers() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {/* searchbar */}
-              <div className="relative flex w-full max-w-sm items-center">
-                <Search
-                  size={24}
-                  className="text-text pointer-events-none absolute left-3 size-4 transition-colors"
-                />
-                <input
-                  type="text"
-                  placeholder="Search teacher"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="peer w-full pl-9!"
-                />
-              </div>
+              <SearchBar
+                value={search}
+                onChange={setSearch}
+                placeholder="Search teacher"
+              />
 
               {/* department selector */}
               <select
@@ -94,6 +87,7 @@ export default function Teachers() {
             </label>
           </div>
 
+          {/* specialization filter */}
           <div className="flex justify-between">
             <div className="flex items-center gap-2">
               <h3 className="text-sm">Filter specialization</h3>
@@ -151,28 +145,11 @@ export default function Teachers() {
                   teacher.maxFypSlots - teacher.usedFypSlots;
                 const isAvailable = availableSlots > 0;
 
-                const initials = teacher.name
-                  .split(" ")
-                  .map((word) => word[0])
-                  .slice(0, 2)
-                  .join("")
-                  .toUpperCase();
-
                 return (
                   <div key={teacher._id} className="card flex flex-col gap-4">
                     <div className="relative flex items-center gap-2">
                       {/* profile image */}
-                      {teacher.profilePicture ? (
-                        <img
-                          src={teacher.profilePicture}
-                          alt={teacher.name}
-                          className="size-14 max-w-full rounded-full object-cover"
-                        />
-                      ) : (
-                        <div className="bg-main flex size-14 items-center justify-center rounded-full text-sm font-semibold text-white">
-                          {initials}
-                        </div>
-                      )}
+                      <Pfp name={teacher.name} src={teacher.profilePicture} />
 
                       {/* name and dpt */}
                       <div>

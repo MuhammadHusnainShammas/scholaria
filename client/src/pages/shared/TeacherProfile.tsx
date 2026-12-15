@@ -2,6 +2,7 @@ import { NavLink, useParams } from "react-router-dom";
 import DashboardsLayout from "../../components/layouts/DashboardLayout";
 import { teachers } from "../../dummyData/teachers";
 import { ArrowLeft } from "lucide-react";
+import Pfp from "../../components/shared/Pfp";
 
 export default function TeacherProfile() {
   const { teacherId } = useParams();
@@ -32,17 +33,29 @@ export default function TeacherProfile() {
   const availableSlots = teacher.maxFypSlots - teacher.usedFypSlots;
   const isAvailable = availableSlots > 0;
 
-  // make pfp image out of name in case no pfp image
-  const initials = teacher.name
-    .split(" ")
-    .map((word) => word[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
   return (
     <DashboardsLayout role="STUDENT">
-      <main>hi</main>
+      <main>
+        <div className="card flex gap-4">
+          <Pfp
+            name={teacher.name}
+            src={teacher.profilePicture}
+            className="size-20 text-lg"
+          />
+          <div className="flex flex-col gap-1">
+            <h2>{teacher.name}</h2>
+            <p>{teacher.department}</p>
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm">Specializations: </h3>
+              {teacher.specialization.map((item) => (
+                <span key={item} className="tag text-xs">
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </main>
     </DashboardsLayout>
   );
 }

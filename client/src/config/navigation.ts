@@ -30,8 +30,8 @@ export const navigation: Record<UserRole, NavItem[]> = {
       icon: GraduationCap,
     },
     {
-      label: "Proposal",
-      path: "/student/proposal",
+      label: "Proposals",
+      path: "/student/proposals",
       icon: ScrollText,
     },
     {
