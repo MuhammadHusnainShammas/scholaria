@@ -1,18 +1,22 @@
-import { Plus } from "lucide-react";
+import { AlertCircle, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import ProposalList from "../../components/proposals/ProposalList";
 import SearchBar from "../../components/shared/SearchBar";
-import {
-  CURRENT_FYP_CYCLE,
-  proposals as initialProposals,
-} from "../../dummyData/proposals";
 import type {
   Proposal,
   ProposalFilterStatus,
   ProposalSortOption,
 } from "../../types/proposal";
+import {
+  deleteProposalById,
+  duplicateDraftProposal,
+  getProposals,
+  MAX_DRAFTS,
+  resubmitProposalById,
+  withdrawProposalById,
+} from "../../utils/proposalDraftStorage";
 
 const STATUS_FILTERS: { label: string; value: ProposalFilterStatus }[] = [
   { label: "All", value: "ALL" },
@@ -25,10 +29,11 @@ const STATUS_FILTERS: { label: string; value: ProposalFilterStatus }[] = [
 ];
 
 export default function Proposals() {
-  const [proposals, setProposals] = useState<Proposal[]>(initialProposals);
+  const [proposals, setProposals] = useState<Proposal[]>(() => getProposals());
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ProposalFilterStatus>("ALL");
   const [sortBy, setSortBy] = useState<ProposalSortOption>("LAST_UPDATED");
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const statusCounts = useMemo(() => {
     const counts: Record<ProposalFilterStatus, number> = {
@@ -88,56 +93,31 @@ export default function Proposals() {
   }, [proposals, search, statusFilter, sortBy]);
 
   const handleDuplicate = (proposalId: string) => {
-    const source = proposals.find((item) => item._id === proposalId);
-    if (!source) return;
-
-    const now = new Date().toISOString();
-    const nextNumber = proposals.length + 1;
-    const newId = String(Date.now());
-    const newCode = `PROP-2026-${String(nextNumber).padStart(3, "0")}`;
-
-    const duplicated: Proposal = {
-      ...source,
-      _id: newId,
-      proposalId: newCode,
-      title: `${source.title} (Copy)`,
-      status: "DRAFT",
-      createdAt: now,
-      submittedAt: undefined,
-      updatedAt: now,
-      fypCycle: CURRENT_FYP_CYCLE,
-      isProjectAssignmentConfirmed: false,
-    };
-
-    setProposals((prev) => [duplicated, ...prev]);
+    const result = duplicateDraftProposal(proposalId);
+    if (result.error) {
+      setActionError(result.error);
+      return;
+    }
+    setActionError(null);
+    setProposals(result.proposals);
   };
 
   const handleWithdraw = (proposalId: string) => {
-    const now = new Date().toISOString();
-    setProposals((prev) =>
-      prev.map((item) =>
-        item._id === proposalId && item.status === "UNDER_REVIEW"
-          ? { ...item, status: "WITHDRAWN", updatedAt: now }
-          : item,
-      ),
-    );
+    setActionError(null);
+    setProposals(withdrawProposalById(proposalId));
   };
 
   const handleResubmit = (proposalId: string) => {
-    const now = new Date().toISOString();
-    setProposals((prev) =>
-      prev.map((item) =>
-        item._id === proposalId && item.status === "REVISION_REQUIRED"
-          ? {
-              ...item,
-              status: "UNDER_REVIEW",
-              submittedAt: item.submittedAt ?? now,
-              updatedAt: now,
-            }
-          : item,
-      ),
-    );
+    setActionError(null);
+    setProposals(resubmitProposalById(proposalId));
   };
+
+  const handleDelete = (proposalId: string) => {
+    setActionError(null);
+    setProposals(deleteProposalById(proposalId));
+  };
+
+  const isDraftLimitReached = statusCounts.DRAFT >= MAX_DRAFTS;
 
   const hasActiveFilters = search.trim() !== "" || statusFilter !== "ALL";
 
@@ -148,24 +128,41 @@ export default function Proposals() {
 
   return (
     <DashboardLayout role="STUDENT">
-      <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-6">
         {/* Page Header */}
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl">My Proposals</h1>
-            <p className="mt-1 text-sm">
-              Manage your FYP ideas, submissions, and supervisor feedback.
-            </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="text-2xl">My Proposals</h1>
+
+          {isDraftLimitReached ? (
+            <button
+              type="button"
+              disabled
+              title={`Maximum of ${MAX_DRAFTS} drafts reached`}
+              className="bg-bg text-text border-border inline-flex shrink-0 cursor-not-allowed items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-medium opacity-75"
+            >
+              <Plus size={18} />
+              Draft Limit Reached ({statusCounts.DRAFT}/{MAX_DRAFTS})
+            </button>
+          ) : (
+            <Link to="/student/proposals/new" className="btn shrink-0">
+              <Plus size={18} />
+              Create New Proposal
+            </Link>
+          )}
+        </div>
+
+        {(actionError || isDraftLimitReached) && (
+          <div className="card border-pending/40 bg-pending/5 text-pending flex items-center gap-2 text-sm font-medium">
+            <AlertCircle size={16} className="shrink-0" />
+            <span>
+              {actionError ??
+                `You have reached the maximum of ${MAX_DRAFTS} drafts. Delete or submit an existing draft to create a new proposal.`}
+            </span>
           </div>
+        )}
 
-          <Link to="/student/proposals/new" className="btn shrink-0">
-            <Plus size={18} />
-            Create New Proposal
-          </Link>
-        </header>
-
-        {/* Full-width Proposals Table Card */}
-        <section className="card flex flex-col gap-5 p-6!">
+        {/* Search, Sort & Status Filters Card */}
+        <div className="card flex flex-col gap-4 p-5!">
           {/* Search & Sort Row */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <SearchBar
@@ -189,7 +186,7 @@ export default function Proposals() {
           </div>
 
           {/* Status Filter Pills */}
-          <div className="border-border flex flex-wrap items-center gap-2 border-b pb-4">
+          <div className="flex flex-wrap items-center gap-2">
             {STATUS_FILTERS.map((filter) => {
               const isSelected = statusFilter === filter.value;
               const count = statusCounts[filter.value];
@@ -219,18 +216,19 @@ export default function Proposals() {
               );
             })}
           </div>
+        </div>
 
-          {/* Structured Proposals Table */}
-          <ProposalList
-            proposals={filteredAndSortedProposals}
-            hasActiveFilters={hasActiveFilters}
-            onClearFilters={handleClearFilters}
-            onDuplicate={handleDuplicate}
-            onWithdraw={handleWithdraw}
-            onResubmit={handleResubmit}
-          />
-        </section>
-      </div>
+        {/* Proposals List */}
+        <ProposalList
+          proposals={filteredAndSortedProposals}
+          hasActiveFilters={hasActiveFilters}
+          onClearFilters={handleClearFilters}
+          onDuplicate={handleDuplicate}
+          onWithdraw={handleWithdraw}
+          onResubmit={handleResubmit}
+          onDelete={handleDelete}
+        />
+      </section>
     </DashboardLayout>
   );
 }

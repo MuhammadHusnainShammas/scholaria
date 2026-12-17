@@ -51,12 +51,12 @@ export const navigation: Record<UserRole, NavItem[]> = {
     },
     {
       label: "Chatbot",
-      path: "/student/cgpa-tracking",
+      path: "/student/chatbot",
       icon: Bot,
     },
     {
       label: "Settings",
-      path: "/student/cgpa-tracking",
+      path: "/student/settings",
       icon: Settings,
     },
   ],
@@ -83,12 +83,12 @@ export const navigation: Record<UserRole, NavItem[]> = {
     },
     {
       label: "Chatbot",
-      path: "/student/cgpa-tracking",
+      path: "/student/chatbot",
       icon: Bot,
     },
     {
       label: "Settings",
-      path: "/student/cgpa-tracking",
+      path: "/student/settings",
       icon: Settings,
     },
   ],
@@ -121,12 +121,12 @@ export const navigation: Record<UserRole, NavItem[]> = {
     },
     {
       label: "Chatbot",
-      path: "/student/cgpa-tracking",
+      path: "/student/chatbot",
       icon: Bot,
     },
     {
       label: "Settings",
-      path: "/student/cgpa-tracking",
+      path: "/student/settings",
       icon: Settings,
     },
   ],

@@ -114,6 +114,7 @@
     padding: 6px 16px;
     border-radius: 8px;
     font-weight: 600;
+    text-wrap: nowrap;
   }
 
   .err-msg {

@@ -5,6 +5,7 @@ import {
   Copy,
   RefreshCw,
   SquarePen,
+  Trash2,
 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -21,10 +22,11 @@ interface ProposalListProps {
   onDuplicate: (proposalId: string) => void;
   onWithdraw: (proposalId: string) => void;
   onResubmit: (proposalId: string) => void;
+  onDelete: (proposalId: string) => void;
 }
 
 const DESKTOP_GRID =
-  "md:grid md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.35fr)_148px_132px_210px] md:items-center md:gap-4";
+  "md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,0.9fr)_140px_120px_232px] md:items-center md:gap-6";
 
 export default function ProposalList({
   proposals,
@@ -33,6 +35,7 @@ export default function ProposalList({
   onDuplicate,
   onWithdraw,
   onResubmit,
+  onDelete,
 }: ProposalListProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -46,7 +49,7 @@ export default function ProposalList({
 
   if (proposals.length === 0) {
     return (
-      <div className="py-14 text-center">
+      <div className="card py-14 text-center">
         <h3 className="font-semibold">No proposals found</h3>
         <p className="text-text mt-2 text-sm">
           {hasActiveFilters
@@ -74,20 +77,22 @@ export default function ProposalList({
   }
 
   return (
-    <div className="divide-border divide-y">
-      {/* Table Column Headers */}
+    <div className="flex flex-col gap-3">
+      {/* Column Headers */}
       <div
-        className={`text-text hidden pb-3 text-[11px] font-semibold tracking-wider uppercase ${DESKTOP_GRID}`}
+        className={`text-text hidden px-4 text-[11px] font-semibold tracking-wider uppercase ${DESKTOP_GRID}`}
       >
         <span>Proposal</span>
         <span>Supervisor</span>
         <span>Status</span>
         <span>Dates</span>
-        <span className="text-right">Actions</span>
+        <span>Actions</span>
       </div>
 
-      {/* Table Rows */}
+      {/* Proposal Cards */}
       {proposals.map((proposal) => {
+        // TODO (Backend Integration): Remove dummyData/teachers lookup once backend
+        // populates supervisor details (name, department, profilePicture) on each Proposal.
         const supervisor = teachers.find(
           (teacher) =>
             teacher._id === proposal.supervisorId ||
@@ -101,7 +106,7 @@ export default function ProposalList({
         return (
           <article
             key={proposal._id}
-            className={`hover:bg-bg-whole/80 flex flex-col gap-4 py-4 transition-colors ${DESKTOP_GRID}`}
+            className={`card flex flex-col gap-4 transition-shadow duration-200 hover:shadow-md ${DESKTOP_GRID}`}
           >
             {/* Column 1: Proposal Title, ID, Category & Type */}
             <div className="min-w-0">
@@ -173,26 +178,23 @@ export default function ProposalList({
             </div>
 
             {/* Column 5: Actions */}
-            <div className="flex flex-wrap items-center gap-1.5 md:justify-end">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Link
+                to={`/student/proposals/${proposal._id}`}
+                className="btn px-3! py-1.5! text-xs font-medium"
+              >
+                Details
+                <ChevronRight size={14} />
+              </Link>
+
               {proposal.status === "DRAFT" && (
-                <>
-                  <Link
-                    to={`/student/proposals/${proposal._id}/edit`}
-                    className="border-border bg-card text-heading hover:bg-bg inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors"
-                  >
-                    <SquarePen size={13} />
-                    Edit
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => onDuplicate(proposal._id)}
-                    title="Duplicate draft"
-                    aria-label={`Duplicate ${proposal.title}`}
-                    className="border-border bg-card text-text hover:bg-bg hover:text-heading inline-flex cursor-pointer items-center justify-center rounded-lg border p-1.5 transition-colors"
-                  >
-                    <Copy size={14} />
-                  </button>
-                </>
+                <Link
+                  to={`/student/proposals/${proposal._id}/edit`}
+                  className="border-border bg-card text-heading hover:bg-bg inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors"
+                >
+                  <SquarePen size={13} />
+                  Edit
+                </Link>
               )}
 
               {proposal.status === "UNDER_REVIEW" && (
@@ -228,13 +230,27 @@ export default function ProposalList({
                 </>
               )}
 
-              <Link
-                to={`/student/proposals/${proposal._id}`}
-                className="btn px-3! py-1.5! text-xs font-medium"
+              {proposal.status === "DRAFT" && (
+                <button
+                  type="button"
+                  onClick={() => onDuplicate(proposal._id)}
+                  title="Duplicate draft"
+                  aria-label={`Duplicate ${proposal.title}`}
+                  className="border-border bg-card text-text hover:bg-bg hover:text-heading inline-flex cursor-pointer items-center justify-center rounded-lg border p-1.5 transition-colors"
+                >
+                  <Copy size={14} />
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => onDelete(proposal._id)}
+                title="Delete proposal"
+                aria-label={`Delete ${proposal.title}`}
+                className="border-border bg-card text-danger hover:bg-danger/10 inline-flex cursor-pointer items-center justify-center rounded-lg border p-1.5 transition-colors"
               >
-                Details
-                <ChevronRight size={14} />
-              </Link>
+                <Trash2 size={14} />
+              </button>
             </div>
           </article>
         );

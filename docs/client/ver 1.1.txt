@@ -1,0 +1,206 @@
+SCHOLARIA CLIENT — VERSION 1.1
+================================================================================
+
+1. CLIENT SUMMARY
+--------------------------------------------------------------------------------
+- Stack: React 19, TypeScript, Vite, React Router v7, Tailwind CSS v4,
+  lucide-react, and Zod v4 (utils/validations/).
+- Layout & Styling:
+  - Dashboard pages wrap content in DashboardLayout (Sidebar + Header + <main>).
+  - Shared design tokens and classes (.card, .btn, .tag, .err-msg) live in
+    client/src/index.css.
+  - Spacing follows a power-of-2 bit scale (4px, 8px, 16px, 32px, 64px).
+- Data & State (Pre-Backend):
+  - All mock records live in client/src/dummyData/ (teachers, proposals,
+    students, departments, specializations, cgpa, forum).
+  - Interactive CRUD flows (Proposals, Forum) persist to localStorage via
+    utils/proposalDraftStorage.ts and utils/forumStorage.ts; CGPA Tracking
+    manages state in-memory on CGPATracking.tsx.
+  - Client types in client/src/types/ are structured to match expected backend
+    models so dummy/localStorage calls can be swapped for API requests.
+
+
+2. DATA EACH PAGE EXPECTS FROM THE BACKEND
+--------------------------------------------------------------------------------
+
+A. Sign In & Sign Up (/sign-in, /sign-up)
+   Pages: pages/auth/SignIn.tsx, pages/auth/SignUp.tsx
+   Forms: components/auth/SignInForm.tsx, SignUpForm.tsx
+   - Sends:
+     - Sign In: { email, password }
+     - Sign Up: { firstName, lastName, email, password, universityId, role }
+   - Expects from backend:
+     - Authenticated user object:
+       { id/_id, firstName, lastName, email, role ("STUDENT" | "TEACHER" | "ADMIN"),
+         universityId / rollNumber?, profilePicture? }
+     - Auth session / JWT token.
+
+B. Student Dashboard (/student/dashboard)
+   Page: pages/students/StudentDashboard.tsx
+   - Currently a placeholder ("howdie").
+   - Expects from backend (once built): summary counts for active proposals,
+     assigned supervisor/project, current CGPA, and recent notifications.
+
+C. Browse Teachers (/student/teachers)
+   Page: pages/students/Teachers.tsx -> components/shared/TeacherBrowser.tsx
+   - Expects from backend:
+     - Teacher[] list:
+       {
+         _id: string,
+         name: string,
+         department: string,
+         specialization: string[],
+         maxFypSlots: number,
+         usedFypSlots: number,
+         profilePicture?: string
+       }
+     - Filter metadata (or derived from teachers):
+       - departments: string[]
+       - specializations: string[]
+
+D. Teacher Profile (/student/teachers/:teacherId)
+   Page: pages/shared/TeacherProfile.tsx
+   - Expects from backend (by :teacherId):
+     - Single Teacher object with extended optional fields:
+       {
+         _id, name, department, specialization, maxFypSlots, usedFypSlots,
+         profilePicture?, designation?, bio?, email?, office?, officeHours?,
+         researchInterests?: string[],
+         publications?: {
+           _id, title, venue, year, summary?, coAuthors?, url?
+         }[],
+         featuredProjects?: {
+           _id, title, description, tags: string[], year: number,
+           status: "Completed" | "Ongoing" | "Past FYP"
+         }[],
+         links?: { googleScholar?, github?, linkedin? }
+       }
+
+E. My Proposals (/student/proposals)
+   Page: pages/students/Proposals.tsx -> components/proposals/ProposalList.tsx
+   - Expects from backend:
+     - Proposal[] for the logged-in student / group:
+       {
+         _id: string,
+         proposalId: string,        // e.g. "PROP-2026-001"
+         title: string,
+         category: string,
+         projectType: ProjectType,
+         preferredSupervisor: string,
+         supervisorId?: string,
+         status: "DRAFT" | "UNDER_REVIEW" | "REVISION_REQUIRED" | "APPROVED" | "REJECTED" | "WITHDRAWN",
+         createdAt: string,
+         submittedAt?: string,
+         updatedAt: string,
+         fypCycle: string,
+         isProjectAssignmentConfirmed?: boolean
+       }
+     - Supervisor lookup info (name, department, profilePicture) if not
+       embedded on each proposal.
+   - Backend mutations needed:
+     - Duplicate draft (enforces max 10 drafts)
+     - Withdraw proposal (UNDER_REVIEW -> WITHDRAWN)
+     - Resubmit proposal (REVISION_REQUIRED -> UNDER_REVIEW)
+     - Delete proposal
+
+F. Create / Edit FYP Proposal (/student/proposals/new, /student/proposals/:proposalId/edit)
+   Page: pages/students/CreateProposal.tsx
+   - Expects from backend:
+     - When editing (:proposalId): full Proposal object including `details`
+       (summary, introduction, problemStatement, proposedSolution, objectives[],
+       scopeIncluded, scopeExcluded, technologies, methodology, expectedOutcomes,
+       additionalInfo) and `invitedMembers`.
+     - Current draft count for the student (must enforce <= 10 drafts).
+     - Available supervisors list (Teacher[] with maxFypSlots & usedFypSlots).
+     - Logged-in student profile (CURRENT_STUDENT) + eligible classmates list:
+       Student {
+         _id, name, rollNumber, program, semester, section, profilePicture?,
+         isFypEligible: boolean,
+         hasExistingGroup: boolean,
+         hasAcceptedFyp: boolean
+       }
+     - Dropdown options (categories, projectTypes, methodologies) if served
+       from config.
+   - Backend mutations needed:
+     - Create draft (on Step 1 Next / Save & Continue Later)
+     - Update draft (on subsequent Next clicks)
+     - Send / remove / reset group member invitations
+     - Final submit (only allowed when all invited members have ACCEPTED)
+
+G. CGPA Tracking (/student/cgpa-tracking)
+   Page: pages/students/CGPATracking.tsx
+   - Expects from backend:
+     - Configurable GradingScaleEntry[] (optional if synced from server):
+       { minMarks, maxMarks, grade, gradePoints }
+     - Semester[] for the logged-in student (SGPA & CGPA are computed on client
+       from subject records, or can be verified server-side):
+       {
+         id: string,
+         number: number,   // unique positive integer
+         name: string,
+         subjects: {
+           id: string,
+           name: string,
+           creditHours: number,
+           marks: number,
+           grade: string,
+           gradePoints: number
+         }[]
+       }
+   - Backend mutations needed:
+     - Create / update / delete semester
+     - Add subject, batch update subjects, delete subject
+
+H. Community Forum — Feed (/student/forum, /teacher/forum)
+   Page: pages/shared/Forum.tsx
+   - Expects from backend:
+     - Current authenticated user as ForumAuthor:
+       { id, name, rollNumber?, role ("STUDENT" | "TEACHER" | "ADMIN"),
+         profilePicture?, displayPreference? ("name" | "rollNumber" | "both") }
+     - ForumPost[]:
+       {
+         id: string,
+         title: string,
+         content: string,
+         flair: ForumFlair,
+         author: ForumAuthor,
+         createdAt: string,
+         updatedAt?: string,
+         voteScore: number,
+         commentCount: number
+       }
+     - Current user's active votes map: Record<string, 1 | -1> (keyed by post/comment id)
+   - Backend mutations needed:
+     - Upvote / downvote post (prevents self-voting)
+     - Update student displayPreference ("name" | "rollNumber" | "both")
+
+I. Community Forum — Post Details (/student/forum/:postId, /teacher/forum/:postId)
+   Page: pages/shared/ForumPostDetails.tsx
+   - Expects from backend (by :postId):
+     - Single ForumPost object
+     - ForumComment[] for that post (flat list with parentCommentId: string | null;
+       client builds the nested tree via buildCommentTree):
+       {
+         id: string,
+         postId: string,
+         parentCommentId: string | null,
+         content: string,
+         author: ForumAuthor,
+         createdAt: string,
+         updatedAt?: string,
+         voteScore: number
+       }
+     - Current user's active votes map: Record<string, 1 | -1>
+   - Backend mutations needed:
+     - Edit / delete post (author or ADMIN only)
+     - Add top-level comment or nested reply
+     - Edit / delete comment (author or ADMIN only; deleting cascades to replies)
+     - Vote on post or comment (prevents self-voting)
+
+J. Community Forum — Create Post (/student/forum/new, /teacher/forum/new)
+   Page: pages/shared/ForumCreatePost.tsx
+   - Expects from backend:
+     - Current user identity (ForumAuthor) from auth context
+   - Sends on publish:
+     - { title, content, flair } -> expects created ForumPost (with id) back
+       to navigate to /<role>/forum/:postId.
