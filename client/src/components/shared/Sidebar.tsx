@@ -5,17 +5,18 @@ import { navigation } from "../../config/navigation";
 import { NavLink } from "react-router-dom";
 import { useState } from "react";
 
-interface SidebarProps {
-  role: UserRole;
-}
-
-export default function Sidebar({ role }: SidebarProps) {
+export default function Sidebar({ role }: { role: UserRole }) {
+  const SIDEBAR_KEY = "sidebar-collapsed";
   const navItems = navigation[role || "STUDENT"]; // remove "|| "STUDENT"". its for development
 
-  const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
+  const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
+    return localStorage.getItem(SIDEBAR_KEY) === "true";
+  });
 
   const handleCollapse = () => {
-    setIsCollapsed(!isCollapsed);
+    const collapsed = !isCollapsed;
+    setIsCollapsed(collapsed);
+    localStorage.setItem(SIDEBAR_KEY, String(collapsed));
   };
 
   return (

@@ -14,6 +14,8 @@ export default function SignInForm() {
     resolver: zodResolver(signInSchema),
   });
 
+  // TODO (Backend Integration): Replace console.log with POST /api/auth/sign-in.
+  // Sends: { email, password }. Expects: { user, token } (role: "STUDENT" | "TEACHER" | "ADMIN").
   const onSubmit = (data: SignInFormData) => {
     console.log("Sign in data: ", data);
   };

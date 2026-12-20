@@ -13,7 +13,7 @@ export default function DashboardsLayout({
   role,
 }: DashboardLayoutProps) {
   return (
-    <section className="flex min-h-screen">
+    <div className="flex min-h-screen">
       <Sidebar role={role} />
 
       <div className="flex flex-1 flex-col">
@@ -21,6 +21,6 @@ export default function DashboardsLayout({
 
         <main className="flex-1 p-8">{children}</main>
       </div>
-    </section>
+    </div>
   );
 }
