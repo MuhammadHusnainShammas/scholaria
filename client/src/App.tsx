@@ -10,6 +10,7 @@ import CgpaTracking from "./pages/students/CGPATracking";
 import Forum from "./pages/shared/Forum";
 import ForumCreatePost from "./pages/shared/ForumCreatePost";
 import ForumPostDetails from "./pages/shared/ForumPostDetails";
+import StudentProjects from "./pages/students/StudentProjects";
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
           element={<CreateProposal />}
         />
         <Route path="/student/cgpa-tracking" element={<CgpaTracking />} />
+        <Route path="/student/projects" element={<StudentProjects />} />
 
         {/* Forum routes (shared across Student & Teacher dashboards) */}
         <Route path="/student/forum" element={<Forum role="STUDENT" />} />
