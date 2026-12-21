@@ -6,8 +6,13 @@ export interface IStudentProfile extends Document {
     rollNumber: string;
     department: mongoose.Types.ObjectId;
     batch: string;
+    program?: string;
+    section?: string;
     currentSemester: number;
     cgpa: number;
+    isFypEligible: boolean;
+    hasExistingGroup: boolean;
+    hasAcceptedFyp: boolean;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -38,17 +43,40 @@ const studentProfileSchema = new Schema<IStudentProfile>(
             required: [true, 'Batch is required'],
             trim: true,
         },
+        program: {
+            type: String,
+            trim: true,
+            default: 'BSCS',
+        },
+        section: {
+            type: String,
+            trim: true,
+            uppercase: true,
+            default: 'A',
+        },
         currentSemester: {
             type: Number,
             default: 1,
             min: 1,
-            max: 8,
+            max: 16,
         },
         cgpa: {
             type: Number,
             default: 0.0,
             min: 0.0,
             max: 4.0,
+        },
+        isFypEligible: {
+            type: Boolean,
+            default: true,
+        },
+        hasExistingGroup: {
+            type: Boolean,
+            default: false,
+        },
+        hasAcceptedFyp: {
+            type: Boolean,
+            default: false,
         },
     },
     {

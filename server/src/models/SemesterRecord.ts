@@ -1,10 +1,12 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
-// 1. Sub-document Interface for each Course Grade inside a Semester
+// 1. Sub-document Interface for each Subject / Course Grade inside a Semester
 export interface ICourseGrade {
-    courseCode: string;
+    _id?: mongoose.Types.ObjectId;
+    courseCode?: string;
     courseTitle: string;
     creditHours: number;
+    marks: number;
     letterGrade: string;
     gradePoint: number;
 }
@@ -26,20 +28,26 @@ const courseGradeSchema = new Schema<ICourseGrade>(
     {
         courseCode: {
             type: String,
-            required: [true, 'Course code is required'],
             uppercase: true,
             trim: true,
+            default: '',
         },
         courseTitle: {
             type: String,
-            required: [true, 'Course title is required'],
+            required: [true, 'Subject/course title is required'],
             trim: true,
         },
         creditHours: {
             type: Number,
             required: [true, 'Credit hours are required'],
-            min: 1,
-            max: 6,
+            min: 0.5,
+            max: 12,
+        },
+        marks: {
+            type: Number,
+            required: [true, 'Marks are required'],
+            min: 0,
+            max: 100,
         },
         letterGrade: {
             type: String,
@@ -54,7 +62,7 @@ const courseGradeSchema = new Schema<ICourseGrade>(
             max: 4.0,
         },
     },
-    { _id: false }
+    { _id: true }
 );
 
 // 4. Main Mongoose Schema
@@ -69,7 +77,7 @@ const semesterRecordSchema = new Schema<ISemesterRecord>(
             type: Number,
             required: [true, 'Semester number is required'],
             min: 1,
-            max: 12,
+            max: 16,
         },
         semesterLabel: {
             type: String,

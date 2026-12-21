@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 
 // 1. TypeScript Interface for User Document
 export type UserRole = 'ADMIN' | 'TEACHER' | 'STUDENT';
+export type StudentDisplayPreference = 'name' | 'rollNumber' | 'both';
 
 export interface IUser extends Document {
     name: string;
@@ -10,6 +11,8 @@ export interface IUser extends Document {
     password: string;
     role: UserRole;
     isActive: boolean;
+    profilePicture?: string;
+    displayPreference: StudentDisplayPreference;
     createdAt: Date;
     updatedAt: Date;
     comparePassword(candidatePassword: string): Promise<boolean>;
@@ -45,6 +48,15 @@ const userSchema = new Schema<IUser>(
         isActive: {
             type: Boolean,
             default: true,
+        },
+        profilePicture: {
+            type: String,
+            trim: true,
+        },
+        displayPreference: {
+            type: String,
+            enum: ['name', 'rollNumber', 'both'],
+            default: 'both',
         },
     },
     {

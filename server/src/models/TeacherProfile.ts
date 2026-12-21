@@ -1,5 +1,30 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
+export interface ITeacherPublication {
+    _id?: mongoose.Types.ObjectId;
+    title: string;
+    venue: string;
+    year: number;
+    summary?: string;
+    coAuthors?: string;
+    url?: string;
+}
+
+export interface ITeacherFeaturedProject {
+    _id?: mongoose.Types.ObjectId;
+    title: string;
+    description: string;
+    tags: string[];
+    year: number;
+    status: 'Completed' | 'Ongoing' | 'Past FYP';
+}
+
+export interface ITeacherLinks {
+    googleScholar?: string;
+    github?: string;
+    linkedin?: string;
+}
+
 // 1. TypeScript Interface for TeacherProfile
 export interface ITeacherProfile extends Document {
     user: mongoose.Types.ObjectId;
@@ -9,9 +34,43 @@ export interface ITeacherProfile extends Document {
     specialization: string[];
     maxFypSlots: number;
     usedFypSlots: number;
+    bio?: string;
+    office?: string;
+    officeHours?: string;
+    researchInterests: string[];
+    publications: ITeacherPublication[];
+    featuredProjects: ITeacherFeaturedProject[];
+    links?: ITeacherLinks;
     createdAt: Date;
     updatedAt: Date;
 }
+
+const publicationSchema = new Schema<ITeacherPublication>(
+    {
+        title: { type: String, required: true, trim: true },
+        venue: { type: String, required: true, trim: true },
+        year: { type: Number, required: true },
+        summary: { type: String, trim: true },
+        coAuthors: { type: String, trim: true },
+        url: { type: String, trim: true },
+    },
+    { _id: true }
+);
+
+const featuredProjectSchema = new Schema<ITeacherFeaturedProject>(
+    {
+        title: { type: String, required: true, trim: true },
+        description: { type: String, required: true, trim: true },
+        tags: { type: [String], default: [] },
+        year: { type: Number, required: true },
+        status: {
+            type: String,
+            enum: ['Completed', 'Ongoing', 'Past FYP'],
+            default: 'Completed',
+        },
+    },
+    { _id: true }
+);
 
 // 2. Mongoose Schema
 const teacherProfileSchema = new Schema<ITeacherProfile>(
@@ -52,6 +111,35 @@ const teacherProfileSchema = new Schema<ITeacherProfile>(
             type: Number,
             default: 0,
             min: 0,
+        },
+        bio: {
+            type: String,
+            trim: true,
+        },
+        office: {
+            type: String,
+            trim: true,
+        },
+        officeHours: {
+            type: String,
+            trim: true,
+        },
+        researchInterests: {
+            type: [String],
+            default: [],
+        },
+        publications: {
+            type: [publicationSchema],
+            default: [],
+        },
+        featuredProjects: {
+            type: [featuredProjectSchema],
+            default: [],
+        },
+        links: {
+            googleScholar: { type: String, trim: true },
+            github: { type: String, trim: true },
+            linkedin: { type: String, trim: true },
         },
     },
     {
